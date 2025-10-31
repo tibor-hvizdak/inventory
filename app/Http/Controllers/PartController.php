@@ -3,62 +3,58 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Part;
+use App\Models\Car; 
 
 class PartController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $parts = Part::with('car')->get();
+        return view('parts.index', compact('parts'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        $cars = Car::all();
+        return view('parts.create', compact('cars'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required',
+            'serialnumber' => 'required|unique:parts,serialnumber',
+            'car_id' => 'required|exists:cars,id',
+        ]);
+
+        Part::create($request->all());
+
+        return redirect()->route('parts.index')->with('success', 'Diel bol pridaný.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function edit(Part $part)
     {
-        //
+        $cars = Car::all();
+        return view('parts.edit', compact('part', 'cars'));
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function update(Request $request, Part $part)
     {
-        //
+        $request->validate([
+            'name' => 'required',
+            'serialnumber' => 'required|unique:parts,serialnumber,' . $part->id,
+            'car_id' => 'required|exists:cars,id',
+        ]);
+
+        $part->update($request->all());
+
+        return redirect()->route('parts.index')->with('success', 'Diel bol upravený.');
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function destroy(Part $part)
     {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        $part->delete();
+        return redirect()->route('parts.index')->with('success', 'Diel bol odstránený.');
     }
 }

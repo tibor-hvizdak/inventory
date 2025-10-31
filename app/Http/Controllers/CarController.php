@@ -48,27 +48,28 @@ class CarController extends Controller
         //
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Car $car)
     {
-        //
+        return view('cars.edit', compact('car'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Car $car)
     {
-        //
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'is_registered' => 'required|boolean',
+            'registration_number' => 'nullable|required_if:is_registered,1|string|max:255',
+        ]);
+
+        $car->update($validated);
+
+        return redirect()->route('cars.index')->with('success', 'Auto bolo upravené.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Car $car)
     {
-        //
+        $car->delete();
+
+        return redirect()->route('cars.index')->with('success', 'Auto bolo vymazané.');
     }
 }

@@ -8,10 +8,10 @@ use App\Models\Car;
 
 class PartController extends Controller
 {
-    public function index()
-    {
+    public function index() {
         $parts = Part::with('car')->get();
-        return view('parts.index', compact('parts'));
+        $cars = Car::all();
+        return view('parts.index', compact('parts', 'cars'));
     }
 
     public function create()
